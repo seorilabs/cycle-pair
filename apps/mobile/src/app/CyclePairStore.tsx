@@ -1477,22 +1477,23 @@ export function CyclePairProvider({
     state.diagnosticsEnabled,
   ]);
 
-  useEffect(
-    () =>
-      notificationClient.watchOpened(
-        payload => {
-          // The provider only exists after AccountProvider has restored a
-          // valid session. Firestore watchers and Rules re-check Pair access.
-          dispatch({
-            type: 'SET_TAB',
-            payload: payload.destination === 'calendar' ? 'calendar' : 'home',
-          });
-        },
-        error =>
-          reportFailure(error, 'notification', 'open-notification', false),
-      ),
-    [notificationClient, reportFailure],
-  );
+  // iOS retains the initial notification until it is read. Let setup
+  // restoration select the startup route before applying the notification.
+  const deferNotificationOpen = Platform.OS === 'ios' && backendHydrating;
+  useEffect(() => {
+    if (deferNotificationOpen) return;
+    return notificationClient.watchOpened(
+      payload => {
+        // The provider only exists after AccountProvider has restored a
+        // valid session. Firestore watchers and Rules re-check Pair access.
+        dispatch({
+          type: 'SET_TAB',
+          payload: payload.destination === 'calendar' ? 'calendar' : 'home',
+        });
+      },
+      error => reportFailure(error, 'notification', 'open-notification', false),
+    );
+  }, [deferNotificationOpen, notificationClient, reportFailure]);
 
   useEffect(() => {
     if (localHydrating || !state.neutralNotifications) return;
