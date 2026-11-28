@@ -60,6 +60,15 @@ for (const name of ['Debug', 'Release']) {
   });
 }
 
+test('iOS launch registers a single window scene and its delegate', async () => {
+  const plist = await readFile('apps/mobile/ios/CyclePair/Info.plist', 'utf8');
+  const manifest = plist.match(/<key>UIApplicationSceneManifest<\/key>([\s\S]+?)<\/array>/)?.[1];
+  assert.ok(manifest, 'Latest iOS SDK builds require a scene manifest at launch');
+  assert.match(manifest, /<key>UIApplicationSupportsMultipleScenes<\/key>\s*<false\s*\/>/);
+  assert.match(manifest, /<key>UIWindowSceneSessionRoleApplication<\/key>\s*<array>/);
+  assert.match(manifest, /<key>UISceneDelegateClassName<\/key>\s*<string>\$\(PRODUCT_MODULE_NAME\)\.SceneDelegate<\/string>/);
+});
+
 test('iPhone-only listing has no active iPad screenshots or requirements', async () => {
   const listing = JSON.parse(await readFile('app-store/app-store.config.json', 'utf8'));
   assert.deepEqual(listing.assets.ipadScreenshots13, []);

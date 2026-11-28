@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "level": "L3",
+  "baseline": "v1.3.3",
+  "changedFeatures": ["onboarding", "account", "records", "notifications", "observability"],
+  "environments": ["dev"],
+  "redesign": false,
+  "foundationRerun": true,
+  "floorOverrides": [],
+  "release": null
+}

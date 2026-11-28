@@ -7,12 +7,16 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import React from 'react';
-import { Alert, BackHandler } from 'react-native';
+import { Alert, BackHandler, Platform } from 'react-native';
 import App from '../App';
 import { previewAccountAdapter } from '../src/platform/account/PreviewAccountAdapter';
 import { SENSITIVE_HEALTH_CONSENT_VERSION } from '../src/domain/privacy/SensitiveHealthConsent';
-import type { CyclePairBackend } from '../src/platform/backend/CyclePairBackend';
+import type {
+  CyclePairBackend,
+  PrivateSetupSnapshot,
+} from '../src/platform/backend/CyclePairBackend';
 import { previewCyclePairBackend } from '../src/platform/backend/PreviewCyclePairBackend';
+import { createNotificationClient } from '../src/platform/notifications/NotificationClient';
 import { createPlatformPresenceClient } from '../src/platform/presence/PlatformPresenceClient';
 
 // Exercise the explicit guest choice before the existing application journeys.
@@ -822,6 +826,54 @@ describe('CyclePair mobile app', () => {
       'revoked-pair',
     );
     expect(acknowledgeCacheTombstone).not.toHaveBeenCalled();
+  });
+
+  it('opens the calendar from an iOS cold notification after restoring setup', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    await previewAccountAdapter.startGuest();
+
+    let finishRestoringSetup:
+      | ((setup: PrivateSetupSnapshot) => void)
+      | undefined;
+    const setup = new Promise<PrivateSetupSnapshot>(resolve => {
+      finishRestoringSetup = resolve;
+    });
+    const backend = {
+      ...previewCyclePairBackend,
+      loadPrivateSetup: jest.fn(() => setup),
+    };
+    const getInitialOpenedPayload = jest.fn(async () => ({
+      schemaVersion: '1',
+      type: 'shared-event-update',
+      destination: 'calendar',
+    }));
+    const notificationClient = createNotificationClient({
+      requestPermission: async () => 'denied',
+      getToken: async () => 'synthetic-token',
+      async register() {},
+      async unregister() {},
+      async deleteLocalToken() {},
+      getInitialOpenedPayload,
+    });
+
+    const view = await renderNative(
+      <App backend={backend} notificationClient={notificationClient} />,
+    );
+    await waitFor(() => expect(backend.loadPrivateSetup).toHaveBeenCalled());
+    await act(async () => {
+      finishRestoringSetup?.({
+        recordsCycle: false,
+        consentAcceptedAt: '2026-11-28T00:00:00.000Z',
+        consentVersion: SENSITIVE_HEALTH_CONSENT_VERSION,
+      });
+    });
+
+    await waitFor(() =>
+      expect(
+        view.getByTestId('tab-calendar').props.accessibilityState.selected,
+      ).toBe(true),
+    );
+    expect(getInitialOpenedPayload).toHaveBeenCalledTimes(1);
   });
 
   it('removes an existing notification registration when OS permission is denied', async () => {
