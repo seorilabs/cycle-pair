@@ -6,10 +6,9 @@ import Firebase
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-  var window: UIWindow?
-
-  var reactNativeDelegate: ReactNativeDelegate?
-  var reactNativeFactory: RCTReactNativeFactory?
+  // Firebase Messaging still looks up the window through UIApplicationDelegate.
+  weak var window: UIWindow?
+  private(set) var launchOptions: [UIApplication.LaunchOptionsKey: Any]?
 
   func application(
     _ application: UIApplication,
@@ -20,6 +19,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // rendering any Firebase-backed feature.
     RNFBAppCheckModule.sharedInstance()
     FirebaseApp.configure()
+    self.launchOptions = launchOptions
+    return true
+  }
+}
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  private var reactNativeDelegate: ReactNativeDelegate?
+  private var reactNativeFactory: RCTReactNativeFactory?
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard let windowScene = scene as? UIWindowScene else { return }
 
     let delegate = ReactNativeDelegate()
     let factory = RCTReactNativeFactory(delegate: delegate)
@@ -28,15 +44,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-    window = UIWindow(frame: UIScreen.main.bounds)
+    let window = UIWindow(windowScene: windowScene)
+    self.window = window
 
+    let appDelegate = UIApplication.shared.delegate as? AppDelegate
+    appDelegate?.window = window
     factory.startReactNative(
       withModuleName: "CyclePair",
       in: window,
-      launchOptions: launchOptions
+      launchOptions: appDelegate?.launchOptions
     )
-
-    return true
   }
 }
 
