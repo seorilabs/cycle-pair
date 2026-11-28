@@ -3,261 +3,330 @@
   "app": {
     "name": "Cycle Pair",
     "repo": "seorilabs/cycle-pair",
-    "sourceRevision": "63e4e27c05abae5368c6e28818604ea509a60b39"
+    "sourceRevision": "cab01c83505e8e060ddea498e890e40860503e59"
   },
   "release": {
-    "version": "1.3.3",
-    "tag": "v1.3.3",
+    "version": "1.3.4",
+    "tag": "v1.3.4",
     "objective": "public_live",
     "countries": [
-      "Existing Google Play production availability unchanged",
-      "Existing Apple App Store storefront availability unchanged"
+      "AFG",
+      "AGO",
+      "AIA",
+      "ALB",
+      "ARE",
+      "ARG",
+      "ARM",
+      "ATG",
+      "AUS",
+      "AUT",
+      "AZE",
+      "BEL",
+      "BEN",
+      "BFA",
+      "BGR",
+      "BHR",
+      "BHS",
+      "BIH",
+      "BLR",
+      "BLZ",
+      "BMU",
+      "BOL",
+      "BRA",
+      "BRB",
+      "BRN",
+      "BTN",
+      "BWA",
+      "CAN",
+      "CHE",
+      "CHL",
+      "CHN",
+      "CIV",
+      "CMR",
+      "COD",
+      "COG",
+      "COL",
+      "CPV",
+      "CRI",
+      "CYM",
+      "CYP",
+      "CZE",
+      "DEU",
+      "DMA",
+      "DNK",
+      "DOM",
+      "DZA",
+      "ECU",
+      "EGY",
+      "ESP",
+      "EST",
+      "FIN",
+      "FJI",
+      "FRA",
+      "FSM",
+      "GAB",
+      "GBR",
+      "GEO",
+      "GHA",
+      "GMB",
+      "GNB",
+      "GRC",
+      "GRD",
+      "GTM",
+      "GUY",
+      "HKG",
+      "HND",
+      "HRV",
+      "HUN",
+      "IDN",
+      "IND",
+      "IRL",
+      "IRQ",
+      "ISL",
+      "ISR",
+      "ITA",
+      "JAM",
+      "JOR",
+      "JPN",
+      "KAZ",
+      "KEN",
+      "KGZ",
+      "KHM",
+      "KNA",
+      "KOR",
+      "KWT",
+      "LAO",
+      "LBN",
+      "LBR",
+      "LBY",
+      "LCA",
+      "LKA",
+      "LTU",
+      "LUX",
+      "LVA",
+      "MAC",
+      "MAR",
+      "MDA",
+      "MDG",
+      "MDV",
+      "MEX",
+      "MKD",
+      "MLI",
+      "MLT",
+      "MMR",
+      "MNE",
+      "MNG",
+      "MOZ",
+      "MRT",
+      "MSR",
+      "MUS",
+      "MWI",
+      "MYS",
+      "NAM",
+      "NER",
+      "NGA",
+      "NIC",
+      "NLD",
+      "NOR",
+      "NPL",
+      "NRU",
+      "NZL",
+      "OMN",
+      "PAK",
+      "PAN",
+      "PER",
+      "PHL",
+      "PLW",
+      "PNG",
+      "POL",
+      "PRT",
+      "PRY",
+      "QAT",
+      "ROU",
+      "RUS",
+      "RWA",
+      "SAU",
+      "SEN",
+      "SGP",
+      "SLB",
+      "SLE",
+      "SLV",
+      "SRB",
+      "STP",
+      "SUR",
+      "SVK",
+      "SVN",
+      "SWE",
+      "SWZ",
+      "SYC",
+      "TCA",
+      "TCD",
+      "THA",
+      "TJK",
+      "TKM",
+      "TON",
+      "TTO",
+      "TUN",
+      "TUR",
+      "TWN",
+      "TZA",
+      "UGA",
+      "UKR",
+      "URY",
+      "USA",
+      "UZB",
+      "VCT",
+      "VEN",
+      "VGB",
+      "VNM",
+      "VUT",
+      "XKS",
+      "YEM",
+      "ZAF",
+      "ZMB",
+      "ZWE"
     ],
-    "rolloutMode": "full; Play 1.0; Apple AFTER_APPROVAL"
+    "rolloutMode": "기존 무료 가격과 175개 지역, Apple 승인 후 자동 공개"
   },
   "deploymentApproval": {
     "status": "approved",
     "markets": [
-      "google_play",
       "app_store"
     ],
     "objective": "public_live",
-    "approvedAt": "2026-11-02T22:45:01.392520+00:00",
+    "approvedAt": "2026-11-28T15:31:32Z",
     "evidence": [
-      "User: 공개까지 진행해",
-      "https://github.com/seorilabs/cycle-pair/pull/176"
+      "사용자 지시 2026-11-29: 기기 테스트는 생략하고 스토어 배포까지 진행해라.",
+      "승인 범위 기록을 병합한 시각과 커밋: https://github.com/seorilabs/cycle-pair/pull/180"
     ]
   },
   "commonGates": {
     "candidate": {
       "status": "pass",
       "evidence": [
-        "https://github.com/seorilabs/cycle-pair/releases/tag/v1.3.3; same-candidate L1 actual RN execution, mobile472 and central before-release passed"
+        "https://github.com/seorilabs/cycle-pair/releases/tag/v1.3.4",
+        "원장 1.3.4, 1003004, com.seorilabs.cyclepair"
       ],
-      "checkedAt": "2026-11-02T22:45:01.392520+00:00",
+      "checkedAt": "2026-11-28T16:11:44.183696+00:00",
       "blocker": null
     },
     "quality": {
       "status": "pass",
       "evidence": [
-        "https://github.com/seorilabs/cycle-pair/releases/tag/v1.3.3; same-candidate L1 actual RN execution, mobile472 and central before-release passed"
+        "https://github.com/seorilabs/cycle-pair/actions/runs/46160322156",
+        "/Volumes/Data/Backup/agent-artifacts/cycle-pair/2026-11-29/cab01c83505e8e060ddea498e890e40860503e59/independent-rn-store134-003731/manifest.json",
+        "중앙 verifier before-build, before-deploy, before-release의 L3 로컬 검증을 통과했다."
       ],
-      "checkedAt": "2026-11-02T22:45:01.392520+00:00",
+      "checkedAt": "2026-11-28T16:11:44.183825+00:00",
       "blocker": null
     },
     "production_dependencies": {
       "status": "pass",
       "evidence": [
-        "No Firebase or native SDK source change from published baseline; privacy and support HTTP200; both nudge callables reach Firebase Auth and reject unauthenticated probes."
+        "기존 운영 Firebase 설정과 백엔드 구현을 유지했다. 운영 sendPartnerNudge 및 acknowledgePartnerNudge가 인증 없는 빈 호출을 정상 거부한다.",
+        "한국어·영어 개인정보 처리방침과 지원 URL HTTP 200. 운영 계정 및 사용자 자료를 읽거나 변경하지 않았다."
       ],
-      "checkedAt": "2026-11-02T22:56:43.820250+00:00",
+      "checkedAt": "2026-11-28T16:11:44.183828+00:00",
       "blocker": null
     },
     "observability": {
-      "status": "pending",
+      "status": "pass",
       "evidence": [
-        "Existing analytics unchanged and tested in development. Current public version telemetry not yet observed."
+        "/Volumes/Data/Backup/agent-artifacts/cycle-pair/2026-11-29/cab01c83505e8e060ddea498e890e40860503e59/independent-rn-store134-003731/manifest.json",
+        "통계 및 오류 수집의 기존 설정을 유지한다. 격리 개발 환경에서 기본값과 철회, 허용 분석 항목 및 오류의 민감정보 제거를 확인했다."
       ],
-      "checkedAt": null,
+      "checkedAt": "2026-11-28T16:11:44.183829+00:00",
       "blocker": null
     }
   },
   "markets": {
-    "google_play": {
-      "objective": "public_live",
-      "state": "submission",
-      "identity": {
-        "applicationId": "com.seorilabs.cyclepair",
-        "version": "1.3.3",
-        "build": "1000114"
-      },
-      "gates": {
-        "candidate": {
-          "status": "pass",
-          "evidence": [
-            "https://github.com/seorilabs/cycle-pair/releases/tag/v1.3.3",
-            "NAS1dual cycle-pair/2026-11-03/63e4e27/public133-dev; actual RN development execution and before-release central verification passed"
-          ],
-          "checkedAt": "2026-11-02T22:45:01.392520+00:00",
-          "blocker": null
-        },
-        "artifact": {
-          "status": "pass",
-          "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539140142",
-            "Google Play production1000114, submission2 in_review; existing free price and country availability unchanged; approved metadata and notes reviewed in both locales."
-          ],
-          "checkedAt": "2026-11-02T22:56:43.820250+00:00",
-          "blocker": null
-        },
-        "upload": {
-          "status": "pass",
-          "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539140142",
-            "Google Play production1000114, submission2 in_review; existing free price and country availability unchanged; approved metadata and notes reviewed in both locales."
-          ],
-          "checkedAt": "2026-11-02T22:56:43.820250+00:00",
-          "blocker": null
-        },
-        "processing": {
-          "status": "pass",
-          "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539140142",
-            "Google Play production1000114, submission2 in_review; existing free price and country availability unchanged; approved metadata and notes reviewed in both locales."
-          ],
-          "checkedAt": "2026-11-02T22:56:43.820250+00:00",
-          "blocker": null
-        },
-        "qa": {
-          "status": "pass",
-          "evidence": [
-            "https://github.com/seorilabs/cycle-pair/releases/tag/v1.3.3",
-            "NAS1dual cycle-pair/2026-11-03/63e4e27/public133-dev; actual RN development execution and before-release central verification passed"
-          ],
-          "checkedAt": "2026-11-02T22:45:01.392520+00:00",
-          "blocker": null
-        },
-        "metadata": {
-          "status": "pass",
-          "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539140142",
-            "Google Play production1000114, submission2 in_review; existing free price and country availability unchanged; approved metadata and notes reviewed in both locales."
-          ],
-          "checkedAt": "2026-11-02T22:56:43.820250+00:00",
-          "blocker": null
-        },
-        "policy": {
-          "status": "pass",
-          "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539140142",
-            "Google Play production1000114, submission2 in_review; existing free price and country availability unchanged; approved metadata and notes reviewed in both locales."
-          ],
-          "checkedAt": "2026-11-02T22:56:43.820250+00:00",
-          "blocker": null
-        },
-        "submission": {
-          "status": "pass",
-          "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539140142",
-            "Google Play production1000114, submission2 in_review; existing free price and country availability unchanged; approved metadata and notes reviewed in both locales."
-          ],
-          "checkedAt": "2026-11-02T22:56:43.820250+00:00",
-          "blocker": null
-        },
-        "approval": {
-          "status": "pending",
-          "evidence": [
-            "Submission2 in review, not approved."
-          ],
-          "checkedAt": null,
-          "blocker": null
-        },
-        "release": {
-          "status": "pending",
-          "evidence": [],
-          "checkedAt": null,
-          "blocker": null
-        },
-        "live_smoke": {
-          "status": "pending",
-          "evidence": [],
-          "checkedAt": null,
-          "blocker": null
-        }
-      },
-      "submission": {
-        "id": "2",
-        "status": "in_review",
-        "url": "https://play.google.com/console/u/0/developers/5851687664284043768/app/4976040327651655563/publishing/submission-activity"
-      }
-    },
     "app_store": {
       "objective": "public_live",
       "state": "submission",
       "identity": {
         "applicationId": "com.seorilabs.cyclepair",
-        "version": "1.3.3",
-        "build": "1003003"
+        "version": "1.3.4",
+        "build": "1003004"
       },
       "gates": {
         "candidate": {
           "status": "pass",
           "evidence": [
-            "https://github.com/seorilabs/cycle-pair/releases/tag/v1.3.3",
-            "NAS1dual cycle-pair/2026-11-03/63e4e27/public133-dev; actual RN development execution and before-release central verification passed"
+            "https://github.com/seorilabs/cycle-pair/releases/tag/v1.3.4",
+            "원장 1.3.4, 1003004, com.seorilabs.cyclepair"
           ],
-          "checkedAt": "2026-11-02T22:45:01.392520+00:00",
+          "checkedAt": "2026-11-28T16:11:44.183696+00:00",
           "blocker": null
         },
         "artifact": {
           "status": "pass",
           "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539147093",
-            "ASC version1.3.3 build1003003 VALID, submission 0438a989-deaf-4958-81b5-a646ad54926c WAITING_FOR_REVIEW; ko and en-US notes and 4 screenshots each re-read; existing privacy, review access, free pricing and storefront availability retained."
+            "https://github.com/seorilabs/cycle-pair/actions/runs/46160902608",
+            "Apple Distribution 서명 Release archive의 태그 일치 및 번들 검증을 통과했다."
           ],
-          "checkedAt": "2026-11-02T23:13:19.764759+00:00",
+          "checkedAt": "2026-11-28T16:11:44.183911+00:00",
           "blocker": null
         },
         "upload": {
           "status": "pass",
           "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539147093",
-            "ASC version1.3.3 build1003003 VALID, submission 0438a989-deaf-4958-81b5-a646ad54926c WAITING_FOR_REVIEW; ko and en-US notes and 4 screenshots each re-read; existing privacy, review access, free pricing and storefront availability retained."
+            "https://github.com/seorilabs/cycle-pair/actions/runs/46160902608",
+            "App Store Connect build ID 2029e5a4-f84e-423b-b706-753446fc4b84"
           ],
-          "checkedAt": "2026-11-02T23:13:19.764759+00:00",
+          "checkedAt": "2026-11-28T16:11:44.183914+00:00",
           "blocker": null
         },
         "processing": {
           "status": "pass",
           "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539147093",
-            "ASC version1.3.3 build1003003 VALID, submission 0438a989-deaf-4958-81b5-a646ad54926c WAITING_FOR_REVIEW; ko and en-US notes and 4 screenshots each re-read; existing privacy, review access, free pricing and storefront availability retained."
+            "App Store Connect build 1003004 VALID, 내부 배포 상태 IN_BETA_TESTING",
+            "TestFlight 내부 그룹 서리랩스 내부테스터에서 동일 build ID 확인"
           ],
-          "checkedAt": "2026-11-02T23:13:19.764759+00:00",
+          "checkedAt": "2026-11-28T16:11:44.183916+00:00",
           "blocker": null
         },
         "qa": {
           "status": "pass",
           "evidence": [
-            "https://github.com/seorilabs/cycle-pair/releases/tag/v1.3.3",
-            "NAS1dual cycle-pair/2026-11-03/63e4e27/public133-dev; actual RN development execution and before-release central verification passed"
+            "/Volumes/Data/Backup/agent-artifacts/cycle-pair/2026-11-29/cab01c83505e8e060ddea498e890e40860503e59/independent-rn-store134-003731/manifest.json",
+            "https://github.com/seorilabs/cycle-pair/releases/tag/v1.3.4 (동일 SHA L3 증거)",
+            "앱 소스가 동일한 구현 후보 7017dd8에서 시뮬레이터 검수가 통과했다. 사용자의 실기기 생략 지시는 승인 계획에 포함됐다."
           ],
-          "checkedAt": "2026-11-02T22:45:01.392520+00:00",
+          "checkedAt": "2026-11-28T16:11:44.183832+00:00",
           "blocker": null
         },
         "metadata": {
           "status": "pass",
           "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539147093",
-            "ASC version1.3.3 build1003003 VALID, submission 0438a989-deaf-4958-81b5-a646ad54926c WAITING_FOR_REVIEW; ko and en-US notes and 4 screenshots each re-read; existing privacy, review access, free pricing and storefront availability retained."
+            "ko와 en-US의 저장된 출시 문구 SHA-256 7e5c33c767f2c958f6f75a39674e0038a1aedf3144f7168e83676f5046c8eb96",
+            "각 4장 기존 스크린샷 순서와 체크섬 및 COMPLETE, 리뷰 접근과 빌드 연결 readback"
           ],
-          "checkedAt": "2026-11-02T23:13:19.764759+00:00",
+          "checkedAt": "2026-11-28T16:11:44.183917+00:00",
           "blocker": null
         },
         "policy": {
           "status": "pass",
           "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539147093",
-            "ASC version1.3.3 build1003003 VALID, submission 0438a989-deaf-4958-81b5-a646ad54926c WAITING_FOR_REVIEW; ko and en-US notes and 4 screenshots each re-read; existing privacy, review access, free pricing and storefront availability retained."
+            "동일 SDK, 건강정보 고지, 개인정보 보호 및 지원 URL, No Tracking manifest, 기존 연령 등급, 리뷰 정보, 무료 가격과 175개 판매 지역 대조"
           ],
-          "checkedAt": "2026-11-02T23:13:19.764759+00:00",
+          "checkedAt": "2026-11-28T16:11:44.183918+00:00",
           "blocker": null
         },
         "submission": {
           "status": "pass",
           "evidence": [
-            "https://github.com/seorilabs/cycle-pair/actions/runs/41539147093",
-            "ASC version1.3.3 build1003003 VALID, submission 0438a989-deaf-4958-81b5-a646ad54926c WAITING_FOR_REVIEW; ko and en-US notes and 4 screenshots each re-read; existing privacy, review access, free pricing and storefront availability retained."
+            "App Store Connect 심사 접수 e08b1c0e-b46f-4a07-95bd-8f87a4a086e9 WAITING_FOR_REVIEW",
+            "빌드 1003004, AFTER_APPROVAL"
           ],
-          "checkedAt": "2026-11-02T23:13:19.764759+00:00",
+          "checkedAt": "2026-11-28T16:09:19.301416+00:00",
           "blocker": null
         },
         "approval": {
           "status": "pending",
           "evidence": [
-            "WAITING_FOR_REVIEW, not approved."
+            "App Store Connect 최신 심사 상태 WAITING_FOR_REVIEW"
           ],
-          "checkedAt": null,
+          "checkedAt": "2026-11-28T16:11:24.164082+00:00",
           "blocker": null
         },
         "release": {
@@ -274,8 +343,9 @@
         }
       },
       "submission": {
-        "id": "0438a989-deaf-4958-81b5-a646ad54926c",
-        "status": "WAITING_FOR_REVIEW"
+        "id": "e08b1c0e-b46f-4a07-95bd-8f87a4a086e9",
+        "status": "WAITING_FOR_REVIEW",
+        "url": "https://appstoreconnect.apple.com/apps/6792393652"
       }
     }
   }
