@@ -77,12 +77,10 @@ OFF/누락/유효하지 않은 값은 `null`로 남기지 않고 문서에서 �
 | `deletePairEvent`           | `{ pairId, eventId, mutationId }` | active 멤버의 공동 일정을 멱등 삭제                                                                                            |
 | `requestAccountDataExport` | `{ uid?: currentUid }` | 최근 재인증 후 5분 만료·단회 HTTPS download ticket을 발급하고 기존 ticket을 폐기 |
 | `downloadAccountDataExport` | fragment bootstrap + same-origin bearer POST | ticket을 원자 소비한 뒤 bounded JSON을 메모리에서 생성해 `no-store` attachment로 반환 |
-| `cleanupExpiredAccountExportTickets` | 15분 schedule | 만료된 ticket hash metadata와 active pointer를 정리 |
-| `cleanupExpiredPairRetentionData` | 매일 03:00 Asia/Seoul schedule | `expiresAt` 후 7일 지난 Pair invite와 `acknowledgedAt` 후 30일 지난 acknowledged cache tombstone을 bounded cleanup |
+| `cleanupExpiredPairRetentionData` | 매일 03:00 Asia/Seoul schedule | 하루 한 번의 정리를 모두 실행한다. lease가 만료된 `in-progress`·`revoking-pairs` 계정 삭제를 최대 50건, 5건씩 재개해 Auth 삭제 후 tombstone 기록 장애도 수렴시키고, 만료된 ticket hash metadata와 active pointer를 지우고, `expiresAt` 후 7일 지난 Pair invite와 `acknowledgedAt` 후 30일 지난 acknowledged cache tombstone을 bounded cleanup. 하나가 실패해도 나머지를 마치고 실행을 실패로 남겨 재시도한다 |
 | `beginAccountDeletion` | `{ uid?: currentUid }` | 최근 재인증을 검증하고 영구 write barrier와 256-bit 복구 receipt를 생성하거나 준비 단계의 동일 receipt를 재발급 |
 | `getAccountDeletionStatus` | `{ uid, recoveryReceipt }` | Auth가 이미 사라져도 hash가 일치하는 receipt로 `prepared`·`pending`·`completed` 상태만 조회 |
 | `deleteMyAccount`           | `{ uid?: currentUid, recoveryReceipt }` | 준비된 receipt를 검증하고 Pair 접근을 차단한 채 계정 인벤토리를 반복 삭제한 뒤 Firebase Auth 사용자를 마지막에 삭제 |
-| `finalizePendingAccountDeletions` | 15분 schedule | lease가 만료된 `in-progress`·`revoking-pairs` 삭제를 최대 5건 재개해 Auth 삭제 후 tombstone 기록 장애도 수렴 |
 | `registerNotificationDevice` | `{ token, platform, locale, quietHours }` | FCM token hash 문서에 기기와 quiet hours를 사용자당 최대 10개까지 등록                                            |
 | `unregisterNotificationDevice` | `{ token }`                    | 인증 사용자 아래의 해당 FCM token hash 문서를 멱등 삭제                                                          |
 
@@ -125,7 +123,7 @@ IAP와 구독 구매, 스토어 영수증 확인 및 알림 처리는 제거했�
 
 기본 Storage bucket은 사용하지 않는다. callable은 32-byte random token의 SHA-256 hash, owner UID, 생성·만료 시각만 Firestore에 저장하고 `schemaVersion`, `exportSubjectUid`, `expiresAt`, `filename`, `singleUse`, `downloadUrl`만 반환한다. raw token은 URL query가 아닌 fragment에 넣으므로 bootstrap GET·Referer·일반 request URL 로그로 전달되지 않는다. bootstrap은 fragment를 즉시 browser history에서 제거하고 same-origin `Authorization` POST로만 token을 전달한다.
 
-`downloadAccountDataExport`는 hash ticket을 트랜잭션에서 먼저 삭제하는 consume-before-generate 정책을 쓴다. 따라서 동시 요청과 replay 중 하나만 성공하며 생성 실패 시에도 사용한 link는 복구되지 않는다. 성공 응답은 `Content-Type: application/json`, 안전한 고정형 filename의 `Content-Disposition: attachment`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, CSP·nosniff·frame deny를 적용한다. JSON 원문은 Firestore·Storage·로그에 저장하지 않고 응답 메모리에서만 생성한다. ticket은 발급 5분 후 즉시 인증에 실패하며, 만료 metadata는 15분 schedule이 정리한다. 재발급과 계정 삭제도 기존 ticket을 즉시 폐기한다.
+`downloadAccountDataExport`는 hash ticket을 트랜잭션에서 먼저 삭제하는 consume-before-generate 정책을 쓴다. 따라서 동시 요청과 replay 중 하나만 성공하며 생성 실패 시에도 사용한 link는 복구되지 않는다. 성공 응답은 `Content-Type: application/json`, 안전한 고정형 filename의 `Content-Disposition: attachment`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, CSP·nosniff·frame deny를 적용한다. JSON 원문은 Firestore·Storage·로그에 저장하지 않고 응답 메모리에서만 생성한다. ticket은 발급 5분 후 즉시 인증에 실패하며, 만료 metadata는 매일 정리 schedule이 지운다. 재발급과 계정 삭제도 기존 ticket을 즉시 폐기한다.
 
 다운로드 JSON 최상위에는 `schemaVersion: 1`, ISO 8601 `exportedAt`, `exportSubjectUid`, `limits`, `truncated`, `data`가 있다. Firestore Timestamp 등 custom 값은 JSON-safe 값으로 변환한다. 응답 한도는 private cycle 100건, daily log 1,000건, share settings 100건, membership 100건, active Pair 4개, Pair별 event 500건이다. 각 collection과 최상위 `truncated`가 한도 초과 여부를 명시한다. 한도 초과가 표시된 export를 완전한 사본으로 안내해서는 안 된다.
 
@@ -137,7 +135,7 @@ IAP와 구독 구매, 스토어 영수증 확인 및 알림 처리는 제거했�
 4. outstanding export ticket/state를 접근 barrier 단계에서 폐기하고, `users/{uid}` 전체와 그 아래 `notificationDevices`, 본인이 생성·수락한 invite, Pair 문서, binding/state, subscription·purchase state 및 UID query로 찾은 전역 purchase-token binding을 recursive inventory로 삭제한다.
 5. 남은 Firestore 데이터 삭제 후 Firebase Auth 사용자를 삭제하고, 성공한 경우 `accountDeletionStates/{uid}`를 receipt hash가 포함된 최소 `completed` tombstone으로 갱신한다. 이 barrier는 삭제하지 않으며, 만료 전 ID token으로도 owner write나 mutating callable을 다시 실행할 수 없다.
 
-삭제 작업은 UID별 10분 lease로 중복 worker를 차단한다. 중간 실패나 원래 callable 응답 유실 시 15분 schedule이 `in-progress`·`revoking-pairs` 상태를 재개한다. Auth 삭제 뒤 tombstone 쓰기만 실패한 경우에도 `auth/user-not-found`를 멱등 성공으로 처리해 완료 상태로 수렴한다. 클라이언트는 Auth 없이 receipt로 완료를 확인한 뒤에만 `local-cleanup-pending`으로 전환해 기기 데이터를 지운다. 함수 코드와 테스트는 건강 데이터, 일정 제목·메모, 자유 텍스트를 logger에 전달하지 않는다. Firestore 백업 보존기간·백업 삭제 SLA는 별도 개인정보 정책/운영 gate다.
+삭제 작업은 UID별 10분 lease로 중복 worker를 차단한다. 중간 실패나 원래 callable 응답 유실 시 매일 03:00 schedule이 `in-progress`·`revoking-pairs` 상태를 재개한다. Auth 삭제 뒤 tombstone 쓰기만 실패한 경우에도 `auth/user-not-found`를 멱등 성공으로 처리해 완료 상태로 수렴한다. 클라이언트는 Auth 없이 receipt로 완료를 확인한 뒤에만 `local-cleanup-pending`으로 전환해 기기 데이터를 지운다. 함수 코드와 테스트는 건강 데이터, 일정 제목·메모, 자유 텍스트를 logger에 전달하지 않는다. Firestore 백업 보존기간·백업 삭제 SLA는 별도 개인정보 정책/운영 gate다.
 
 ## App Check
 

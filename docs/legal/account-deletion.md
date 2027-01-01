@@ -1,7 +1,7 @@
 # 사이클 페어 계정·데이터 삭제 안내 (내부 근거 문서)
 
 > 상태: **게시 확인**. 게시본은 `seorilabs/seorilabs-official`의 `src/lib/cyclePairAccountDeletionContent.ts`이며 이 저장소 문서는 그 근거를 남기는 내부 문서다. 배포 commit `48882bcf1ef054212f64157e92be2fc6db984436`, ko/en URL의 HTTP 200을 2026-08-09T08:29:02Z에 재확인했다.
-> 절차 설명은 Cloud Functions 삭제 흐름(`beginAccountDeletion` → `deleteMyAccount` → 15분 scheduled finalizer, device-only receipt) 구현을 기준으로 작성했다.
+> 절차 설명은 Cloud Functions 삭제 흐름(`beginAccountDeletion` → `deleteMyAccount` → 하루 한 번 scheduled 정리, device-only receipt) 구현을 기준으로 작성했다.
 
 - 서비스명: 사이클 페어
 - 운영 주체: Seori Labs
@@ -24,7 +24,7 @@
 - 초대코드, 알림 토큰(FCM), 구독 entitlement 문서 등 계정에 연결된 문서
 - 인증(Auth) 계정
 
-서버는 데이터를 재귀적으로 삭제하며, 삭제 요청 응답이 유실되어도 15분 주기 finalizer가 완료를 보장한다. 완료 확인 전까지 기기에는 로컬 민감정보 접근을 막는 barrier가 유지된다. 삭제 완료 상태 복구는 기기에만 저장된 1회성 receipt로만 확인하며, 서버에는 receipt의 해시만 남긴다.
+서버는 데이터를 재귀적으로 삭제하며, 삭제 요청 응답이 유실되거나 처리가 중단되어도 하루 한 번 실행되는 정리 작업이 이어서 완료한다. 완료 확인 전까지 기기에는 로컬 민감정보 접근을 막는 barrier가 유지된다. 삭제 완료 상태 복구는 기기에만 저장된 1회성 receipt로만 확인하며, 서버에는 receipt의 해시만 남긴다.
 
 ## 유지될 수 있는 데이터와 기간
 
@@ -34,7 +34,7 @@
 
 ## 처리 기간
 
-앱 안에서 확인한 삭제는 온라인 상태에서 즉시 처리된다. 응답이 유실되어도 15분 주기 finalizer가 완료를 보장한다. 이메일 요청은 본인확인 완료 후 처리하며, 백업 잔존분까지 포함한 전체 파기는 요청일로부터 30일 이내에 완료된다.
+앱 안에서 확인한 삭제는 온라인 상태에서 즉시 처리된다. 응답이 유실되거나 처리가 중단되어도 하루 한 번 실행되는 정리 작업이 이어서 완료한다. 이메일 요청은 본인확인 완료 후 처리하며, 백업 잔존분까지 포함한 전체 파기는 요청일로부터 30일 이내에 완료된다.
 
 ---
 

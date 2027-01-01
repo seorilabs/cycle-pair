@@ -47,7 +47,7 @@ Admin SDK는 Security Rules를 우회하므로 각 Function은 작업에 맞는 
 | 비정상 클라이언트의 backend 남용 | 대량 조회·비용·자동화 공격 | Play Integrity, App Attest(DeviceCheck fallback), 운영 App Check 강제 gate | client source tests·운영 project live 검증 |
 | 계정 탈취 | 모든 기록 노출 | 이메일 검증, 위험 작업 최근 재인증 | Auth emulator·운영 정책 검증 |
 | 삭제가 일부 경로에 남음 | 법적·신뢰 리스크 | recursive delete와 완료 상태 | emulator 삭제 inventory 테스트 |
-| Auth 삭제 뒤 callable 응답이 유실됨 | 기기에는 실패로 보이지만 서버 삭제가 중단되거나 로컬 민감정보가 남음 | device-only 256-bit receipt, 서버에는 hash만 유지, 비인증 상태 조회, 15분 scheduled finalizer, 완료 확인 전 local barrier 유지 | 응답 유실·잘못된 receipt·Auth 소멸·finalizer 단위 및 Emulator E2E |
+| Auth 삭제 뒤 callable 응답이 유실됨 | 기기에는 실패로 보이지만 서버 삭제가 중단되거나 로컬 민감정보가 남음 | device-only 256-bit receipt, 서버에는 hash만 유지, 비인증 상태 조회, 매일 scheduled 정리, 완료 확인 전 local barrier 유지 | 응답 유실·잘못된 receipt·Auth 소멸·finalizer 단위 및 Emulator E2E |
 
 ## 남은 보안 결정
 
