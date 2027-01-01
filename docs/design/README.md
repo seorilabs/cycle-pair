@@ -2,6 +2,7 @@
 
 | 날짜 | 설계 | 승인과 상태 |
 | --- | --- | --- |
+| 2027-01-01 | [정리 예약을 하루 한 번으로 합치기](2027-01-01-daily-maintenance/design.md) | 사용자 승인, 운영 배포까지 L1 개발 검증 |
 | 2026-11-28 | [iOS 27 시작 크래시 수정](2026-11-28-ios-27-scene-launch/design.md) | 설계 v1 `f10de12` 승인. 이슈 [#178](https://github.com/seorilabs/cycle-pair/issues/178), L3 개발 검수 |
 | 2026-11-02 | [넛지와 초대코드 수정](2026-11-02-nudge-invite/design.md) | PR #171 병합. 후속 빌드 배포 지시에 따라 1.3.2의 Play 내부 테스트와 TestFlight까지 L1 개발 검증으로 준비 |
 | 2026-10-26 | [나의 주기 달력](2026-10-26-period-calendar/design.md) | Flo, Clue, Apple 공식 안내 비교와 시안 v1 1e66395 승인. L3 개발 회귀와 독립 검수 3회 구현 진행 |

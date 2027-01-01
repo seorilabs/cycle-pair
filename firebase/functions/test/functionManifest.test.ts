@@ -4,9 +4,6 @@ import {describe, expect, test} from "vitest";
 
 import * as deployedFunctions from "../src/index.js";
 import {
-  ACCOUNT_DELETION_FINALIZER_SCHEDULE,
-} from "../src/domain/accountLifecycle.js";
-import {
   RETENTION_CLEANUP_SCHEDULE,
   RETENTION_CLEANUP_TIME_ZONE,
 } from "../src/domain/retentionPolicy.js";
@@ -44,7 +41,7 @@ describe("Functions deployment manifest", () => {
       deployedFunctions.cleanupExpiredPairRetentionData,
     );
 
-    expect(endpoints).toHaveLength(23);
+    expect(endpoints).toHaveLength(21);
     for (const name of ["getPurchaseAccountToken", "verifySubscriptionPurchase",
       "handleGooglePlaySubscriptionRtdn", "handleAppStoreServerNotificationV2"]) {
       expect(Object.hasOwn(deployedFunctions, name)).toBe(false);
@@ -68,12 +65,16 @@ describe("Functions deployment manifest", () => {
     });
   });
 
-  test("contains the bounded pending account deletion finalizer", () => {
-    const finalizerEndpoint = endpoint(
-      deployedFunctions.finalizePendingAccountDeletions,
-    );
-    expect(finalizerEndpoint?.scheduleTrigger).toMatchObject({
-      schedule: ACCOUNT_DELETION_FINALIZER_SCHEDULE,
-    });
+  // Cloud Scheduler는 예약 개수로 과금한다. 하루 한 번이면 되는 정리는 한 예약에 모은다.
+  test("keeps every cleanup in the single daily maintenance schedule", () => {
+    const scheduled = Object.entries(deployedFunctions)
+      .filter(([, value]) => endpoint(value)?.scheduleTrigger !== undefined)
+      .map(([name]) => name)
+      .sort();
+
+    expect(scheduled).toEqual([
+      "cleanupExpiredPairRetentionData",
+      "deliverPredictedPeriodReminder",
+    ]);
   });
 });

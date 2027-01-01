@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "level": "L1",
+  "baseline": "v1.3.4",
+  "changedFeatures": [
+    "pairing-sharing",
+    "privacy"
+  ],
+  "environments": [
+    "dev"
+  ],
+  "redesign": false,
+  "foundationRerun": false,
+  "floorOverrides": [
+    {
+      "rule": "foundation",
+      "reason": "서버의 예약 정리만 바뀌고 앱 화면, 네이티브 SDK, callable 계약, 저장 형식은 그대로다. Firestore와 Auth 에뮬레이터에서 실제 함수를 실행해 확인한다."
+    }
+  ],
+  "release": {
+    "markets": [
+      "service"
+    ],
+    "until": "public"
+  }
+}

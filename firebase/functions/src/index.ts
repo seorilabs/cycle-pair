@@ -33,7 +33,6 @@ import {onSchedule} from "firebase-functions/v2/scheduler";
 
 import {
   ACCOUNT_DELETION_LIMITS,
-  ACCOUNT_DELETION_FINALIZER_SCHEDULE,
   ACCOUNT_DELETION_RECEIPT_BYTES,
   ACCOUNT_DELETION_SCHEMA_VERSION,
   ACCOUNT_EXPORT_LIMITS,
@@ -96,6 +95,7 @@ import {
   finalizeAccountDeletion,
   summarizeAccountDeletionFinalizations,
 } from "./services/accountDeletionFinalizer.js";
+import {runDailyMaintenance} from "./services/dailyMaintenance.js";
 import {cleanupExpiredPairArtifacts} from "./services/retentionCleanup.js";
 import {deliverPredictedPeriodReminders} from "./services/cycleReminder.js";
 import {
@@ -111,7 +111,8 @@ const messaging = getMessaging();
 const enforceAppCheck = process.env.ENFORCE_APP_CHECK === "true";
 const FUNCTIONS_REGION = "asia-northeast3";
 const ACCOUNT_DELETION_LEASE_MS = 10 * 60 * 1_000;
-const ACCOUNT_DELETION_FINALIZER_BATCH_SIZE = 5;
+const ACCOUNT_DELETION_FINALIZER_CONCURRENCY = 5;
+const ACCOUNT_DELETION_FINALIZER_DAILY_LIMIT = 50;
 
 setGlobalOptions({
   region: FUNCTIONS_REGION,
@@ -1542,57 +1543,64 @@ export const downloadAccountDataExport = onRequest(
   },
 );
 
-export const cleanupExpiredAccountExportTickets = onSchedule(
-  {schedule: "every 15 minutes", timeoutSeconds: 60},
-  async () => {
-    const now = Timestamp.now();
-    const expired = await db
-      .collection("accountExportTickets")
-      .where("expiresAt", "<=", now)
-      .limit(200)
-      .get();
-    for (let index = 0; index < expired.docs.length; index += 20) {
-      await Promise.all(expired.docs.slice(index, index + 20).map(snapshot =>
-        db.runTransaction(async transaction => {
-          const current = await transaction.get(snapshot.ref);
-          const expiresAt = current.data()?.expiresAt;
-          if (!(expiresAt instanceof Timestamp) || expiresAt.toMillis() > Date.now()) {
-            return;
-          }
-          const uid = current.data()?.uid;
-          let stateRef: DocumentReference<DocumentData> | undefined;
-          let stateSnapshot: DocumentSnapshot<DocumentData> | undefined;
-          if (typeof uid === "string" && uid.length > 0) {
-            stateRef = db.doc(`accountExportStates/${uid}`);
-            stateSnapshot = await transaction.get(stateRef);
-          }
-          transaction.delete(snapshot.ref);
-          if (
-            stateRef !== undefined &&
-            stateSnapshot?.data()?.activeTicketHash === snapshot.id
-          ) {
-            transaction.delete(stateRef);
-          }
-        }),
-      ));
-    }
-  },
-);
+async function cleanupExpiredAccountExportTickets(): Promise<void> {
+  const now = Timestamp.now();
+  const expired = await db
+    .collection("accountExportTickets")
+    .where("expiresAt", "<=", now)
+    .limit(200)
+    .get();
+  for (let index = 0; index < expired.docs.length; index += 20) {
+    await Promise.all(expired.docs.slice(index, index + 20).map(snapshot =>
+      db.runTransaction(async transaction => {
+        const current = await transaction.get(snapshot.ref);
+        const expiresAt = current.data()?.expiresAt;
+        if (!(expiresAt instanceof Timestamp) || expiresAt.toMillis() > Date.now()) {
+          return;
+        }
+        const uid = current.data()?.uid;
+        let stateRef: DocumentReference<DocumentData> | undefined;
+        let stateSnapshot: DocumentSnapshot<DocumentData> | undefined;
+        if (typeof uid === "string" && uid.length > 0) {
+          stateRef = db.doc(`accountExportStates/${uid}`);
+          stateSnapshot = await transaction.get(stateRef);
+        }
+        transaction.delete(snapshot.ref);
+        if (
+          stateRef !== undefined &&
+          stateSnapshot?.data()?.activeTicketHash === snapshot.id
+        ) {
+          transaction.delete(stateRef);
+        }
+      }),
+    ));
+  }
+}
 
+/**
+ * 하루 한 번 도는 정리 작업을 모두 실행한다.
+ *
+ * 이미 배포된 예약을 그대로 쓰려고 함수 이름은 바꾸지 않았다. 오래 걸릴 수
+ * 있는 계정 삭제는 마지막에 두어, 제한 시간을 넘겨도 나머지 정리는 끝나 있다.
+ */
 export const cleanupExpiredPairRetentionData = onSchedule(
   {
     schedule: RETENTION_CLEANUP_SCHEDULE,
     timeZone: RETENTION_CLEANUP_TIME_ZONE,
-    timeoutSeconds: 120,
+    timeoutSeconds: 540,
     maxInstances: 1,
     retryCount: 3,
     minBackoffSeconds: 60,
     maxBackoffSeconds: 3_600,
   },
-  async () => {
-    const report = await cleanupExpiredPairArtifacts(db, Date.now());
-    logger.info("Pair artifact retention cleanup completed.", report);
-  },
+  () => runDailyMaintenance([
+    cleanupExpiredAccountExportTickets,
+    async () => {
+      const report = await cleanupExpiredPairArtifacts(db, Date.now());
+      logger.info("Pair artifact retention cleanup completed.", report);
+    },
+    finalizePendingAccountDeletions,
+  ]),
 );
 
 /**
@@ -2243,38 +2251,39 @@ export const deleteMyAccount = onCall(
   },
 );
 
-export const finalizePendingAccountDeletions = onSchedule(
-  {
-    schedule: ACCOUNT_DELETION_FINALIZER_SCHEDULE,
-    timeoutSeconds: 540,
-    maxInstances: 1,
-    retryCount: 3,
-    minBackoffSeconds: 60,
-    maxBackoffSeconds: 3_600,
-  },
-  async () => {
-    const pending = await db.collection("accountDeletionStates")
-      .where("status", "in", ["in-progress", "revoking-pairs"])
-      .orderBy("updatedAt", "asc")
-      .limit(ACCOUNT_DELETION_FINALIZER_BATCH_SIZE)
-      .get();
-    const results = await Promise.allSettled(pending.docs.map(async snapshot => {
-      const receiptHash = snapshot.data().recoveryReceiptHash;
-      if (typeof receiptHash !== "string" || !/^[a-f0-9]{64}$/.test(receiptHash)) {
-        throw new Error("Pending account deletion has no valid receipt hash.");
-      }
-      return completeAccountDeletion(snapshot.id, receiptHash);
-    }));
-    const report = summarizeAccountDeletionFinalizations(
-      results,
-      safeExternalErrorCode,
-    );
-    logger.info("Pending account deletion finalizer completed.", report);
-    if (report.failed > 0) {
-      throw new Error(accountDeletionFinalizationFailureMessage(report));
-    }
-  },
-);
+async function finalizePendingAccountDeletions(): Promise<void> {
+  const pending = await db.collection("accountDeletionStates")
+    .where("status", "in", ["in-progress", "revoking-pairs"])
+    .orderBy("updatedAt", "asc")
+    .limit(ACCOUNT_DELETION_FINALIZER_DAILY_LIMIT)
+    .get();
+  const results: PromiseSettledResult<string | null>[] = [];
+  for (
+    let index = 0;
+    index < pending.docs.length;
+    index += ACCOUNT_DELETION_FINALIZER_CONCURRENCY
+  ) {
+    results.push(...await Promise.allSettled(
+      pending.docs
+        .slice(index, index + ACCOUNT_DELETION_FINALIZER_CONCURRENCY)
+        .map(async snapshot => {
+          const receiptHash = snapshot.data().recoveryReceiptHash;
+          if (typeof receiptHash !== "string" || !/^[a-f0-9]{64}$/.test(receiptHash)) {
+            throw new Error("Pending account deletion has no valid receipt hash.");
+          }
+          return completeAccountDeletion(snapshot.id, receiptHash);
+        }),
+    ));
+  }
+  const report = summarizeAccountDeletionFinalizations(
+    results,
+    safeExternalErrorCode,
+  );
+  logger.info("Pending account deletion finalizer completed.", report);
+  if (report.failed > 0) {
+    throw new Error(accountDeletionFinalizationFailureMessage(report));
+  }
+}
 
 export const acknowledgeCacheTombstone = onCall(
   callableOptions,
