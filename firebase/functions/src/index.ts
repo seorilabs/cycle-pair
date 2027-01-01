@@ -1580,8 +1580,8 @@ async function cleanupExpiredAccountExportTickets(): Promise<void> {
 /**
  * 하루 한 번 도는 정리 작업을 모두 실행한다.
  *
- * 이미 배포된 예약을 그대로 쓰려고 함수 이름은 바꾸지 않았다. 중단된 계정
- * 삭제를 가장 먼저 이어서 끝낸다.
+ * 이미 배포된 예약을 그대로 쓰려고 함수 이름은 바꾸지 않았다. 오래 걸릴 수
+ * 있는 계정 삭제는 마지막에 두어, 제한 시간을 넘겨도 나머지 정리는 끝나 있다.
  */
 export const cleanupExpiredPairRetentionData = onSchedule(
   {
@@ -1594,12 +1594,12 @@ export const cleanupExpiredPairRetentionData = onSchedule(
     maxBackoffSeconds: 3_600,
   },
   () => runDailyMaintenance([
-    finalizePendingAccountDeletions,
     cleanupExpiredAccountExportTickets,
     async () => {
       const report = await cleanupExpiredPairArtifacts(db, Date.now());
       logger.info("Pair artifact retention cleanup completed.", report);
     },
+    finalizePendingAccountDeletions,
   ]),
 );
 
